@@ -1,0 +1,57 @@
+#include <WiFi.h>
+#include "DHT.h"
+#include "HTTPClient.h"
+
+#define DHTPIN 15
+#define DHTTYPE DHT11    // change to DHT22 if using DHT22
+
+DHT dht(DHTPIN, DHTTYPE);
+
+const char* ssid = "JEEWIFI";
+const char* password = "Nnzz@4321";
+String apiKey = "DV2A6M1FC3M75DDC";
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+
+  WiFi.begin(ssid, password);
+  Serial.print("Connecting to WiFi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConnected!");
+}
+
+void loop() {
+  if(WiFi.status()== WL_CONNECTED) {
+    float h = dht.readHumidity();
+    float t = dht.readTemperature();
+
+    if (isnan(h) || isnan(t)) {
+      Serial.println("Failed to read sensor!");
+      return;
+    }
+
+    // Send data to ThingSpeak
+    HTTPClient http;
+    String url = "http://api.thingspeak.com/update?api_key=" + apiKey
+                 + "&field1=" + String(t) + "&field2=" + String(h);
+
+    http.begin(url);
+    int httpCode = http.GET();
+    http.end();
+
+    Serial.print("Sent -> Temp: ");
+    Serial.print(t);
+    Serial.print("C   Hum: ");
+    Serial.print(h);
+    Serial.println("%");
+
+  } else {
+    Serial.println("WiFi disconnected!");
+  }
+
+  delay(15000);  // ThingSpeak allows updates every 15 seconds
+}
