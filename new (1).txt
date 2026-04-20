@@ -7,9 +7,9 @@
 
 DHT dht(DHTPIN, DHTTYPE);
 
-const char* ssid = "JEEWIFI";
-const char* password = "Nnzz@4321";
-String apiKey = "DV2A6M1FC3M75DDC";
+const char* ssid = "Wifi_SSID";
+const char* password = "Wifi_Password";
+String apiKey = "Thingspeak Api Key";
 
 void setup() {
   Serial.begin(115200);
